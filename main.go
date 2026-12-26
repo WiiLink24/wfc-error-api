@@ -35,7 +35,10 @@ func lookupCode(w http.ResponseWriter, r *http.Request) {
 			InfoList: []ErrorInfo{},
 		}}
 
-		json.NewEncoder(w).Encode(res)
+		err := json.NewEncoder(w).Encode(res)
+		if err != nil {
+			log.Printf("error encoding response: %s", err)
+		}
 		return
 	}
 	errorCodeRunes := []rune(errorCode)
@@ -67,7 +70,10 @@ func lookupCode(w http.ResponseWriter, r *http.Request) {
 			InfoList: []ErrorInfo{},
 		}}
 
-		json.NewEncoder(w).Encode(res)
+		err := json.NewEncoder(w).Encode(res)
+		if err != nil {
+			log.Printf("error encoding response: %s", err)
+		}
 		return
 	}
 
@@ -110,7 +116,10 @@ func lookupCode(w http.ResponseWriter, r *http.Request) {
 		InfoList: codeInfoList,
 	}}
 
-	json.NewEncoder(w).Encode(res)
+	err := json.NewEncoder(w).Encode(res)
+	if err != nil {
+		log.Printf("error encoding response: %s", err)
+	}
 }
 
 func main() {
