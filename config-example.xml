@@ -1,4 +1,4 @@
 <Config>
-    <APIAddress></APIAddress>
-    <RedirectAddress></RedirectAddress>
+    <APIAddress>0.0.0.0:8999</APIAddress>
+    <RedirectAddress>https://wfc.wiilink.ca/error-search</RedirectAddress>
 </Config>
