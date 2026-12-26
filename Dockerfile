@@ -15,7 +15,6 @@ RUN go mod download
 
 # Copy necessary parts of the source into builder's source
 COPY *.go ./
-COPY error_codes.json .
 
 # Build to name "app".
 RUN go build -o app .
@@ -27,6 +26,7 @@ USER server
 WORKDIR /home/server
 
 COPY --from=builder /home/server/app .
+COPY error_codes.json .
 
 EXPOSE 8999
 CMD ["./app"]
