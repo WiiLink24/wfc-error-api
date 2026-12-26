@@ -3,13 +3,14 @@ package main
 import (
 	"encoding/json"
 	"encoding/xml"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"regexp"
 	"strings"
 
-	"github.com/gin-gonic/gin"
+	"github.com/logrusorgru/aurora/v4"
 )
 
 var (
@@ -22,14 +23,19 @@ func checkError(err error) {
 	}
 }
 
-func lookupCode(c *gin.Context) {
-	errorCode := c.Query("code")
+func lookupCode(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	errorCode := r.URL.Query().Get("code")
 	if errorCode == "" {
-		c.JSON(http.StatusBadRequest, [1]ErrorResponse{{
+		w.WriteHeader(http.StatusBadRequest)
+		res := [1]ErrorResponse{{
 			Error:    errorCode,
 			Found:    0,
 			InfoList: []ErrorInfo{},
-		}})
+		}}
+
+		json.NewEncoder(w).Encode(res)
 		return
 	}
 	errorCodeRunes := []rune(errorCode)
@@ -55,11 +61,13 @@ func lookupCode(c *gin.Context) {
 	}
 
 	if len(matchingCodes) == 0 {
-		c.JSON(http.StatusOK, [1]ErrorResponse{{
+		res := [1]ErrorResponse{{
 			Error:    errorCode,
 			Found:    0,
 			InfoList: []ErrorInfo{},
-		}})
+		}}
+
+		json.NewEncoder(w).Encode(res)
 		return
 	}
 
@@ -96,11 +104,13 @@ func lookupCode(c *gin.Context) {
 		}
 	}
 
-	c.JSON(http.StatusOK, [1]ErrorResponse{{
+	res := [1]ErrorResponse{{
 		Error:    errorCode,
 		Found:    1,
 		InfoList: codeInfoList,
-	}})
+	}}
+
+	json.NewEncoder(w).Encode(res)
 }
 
 func main() {
@@ -118,14 +128,11 @@ func main() {
 	err = json.Unmarshal(rawCodes, &errorCodes)
 	checkError(err)
 
-	gin.SetMode(gin.ReleaseMode)
-
-	r := gin.Default()
-
-	r.GET("/", func(c *gin.Context) {
-		c.Redirect(http.StatusPermanentRedirect, config.RedirectAddress)
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, config.RedirectAddress, http.StatusPermanentRedirect)
 	})
-	r.GET("/error", lookupCode)
+	http.HandleFunc("/error", lookupCode)
 
-	log.Fatal(r.Run(config.APIAddress))
+	fmt.Printf("Starting HTTP connection (%s)...\n%s\n", aurora.Yellow(config.APIAddress), aurora.Green("WiiLink WFC Error API is up!"))
+	log.Fatal(http.ListenAndServe(config.APIAddress, nil))
 }
